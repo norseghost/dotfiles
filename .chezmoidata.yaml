@@ -1,0 +1,10 @@
+ssh:
+  hosts:
+    - fqdn: forsete.ts.h0g.in
+      user: root
+
+    - fqdn: mimer.home.m0n.in
+      user: root
+
+    - fqdn: trym.ts.h0g.in
+      user: root

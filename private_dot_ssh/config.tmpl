@@ -1,0 +1,13 @@
+{{- range .ssh.hosts }}
+Host {{ index (splitList "." .fqdn) 0 }}.*
+    HostName {{ .fqdn }}
+    User {{ .user }}
+    IdentityFile ~/.ssh/{{ get . "keyfile" | default "id_ed25519" }}
+    IdentitiesOnly yes
+    RemoteCommand zmx attach %k
+    RequestTTY yes
+    ControlPath ~/.ssh/cm-%r@%h:%p
+    ControlMaster auto
+    ControlPersist 10m
+
+{{ end }}
