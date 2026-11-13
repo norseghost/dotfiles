@@ -58,3 +58,4 @@ if command -v nvim >/dev/null; then
     alias v='nvim'
     alias vim='nvim'
 fi
+command -v autossh > /dev/null && alias ash="autossh -M 0 -q"
