@@ -1,6 +1,0 @@
-extends: occurrence
-message: "Long sentence (over 45 words). Consider splitting it."
-level: suggestion
-scope: sentence
-max: 45
-token: '\b(\w+)\b'

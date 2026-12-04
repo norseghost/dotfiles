@@ -1,6 +1,0 @@
-extends: occurrence
-message: "That's a lot of semicolons for one paragraph; a full stop or a comma may read better."
-level: suggestion
-scope: paragraph
-max: 2
-token: ';'

@@ -1,5 +1,0 @@
-extends: spelling
-message: "Ukendt ord: '%s'"
-level: error
-dictionaries:
-  - da_DK
