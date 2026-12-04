@@ -1,0 +1,408 @@
+{
+  "Show": {
+    "prefix": "jshow",
+    "description": "Output markup: {{ }}",
+    "body": "{{ $1 }}$0"
+  },
+  "Execute": {
+    "prefix": "jexecute",
+    "description": "Tag markup: {%- -%}",
+    "body": "{%- $1 -%}$0"
+  },
+  "Tag assign": {
+    "prefix": "jassign",
+    "description": "Variable tag: assign",
+    "body": "{%- assign ${1:variable} = ${2:value} -%}$0"
+  },
+  "Tag break": {
+    "prefix": "jbreak",
+    "description": "Iteration tag: break",
+    "body": "{%- break -%}$0"
+  },
+  "Tag capture": {
+    "prefix": "jcapture",
+    "description": "Variable tag: capture",
+    "body": "{%- capture ${1:variable} -%}${2}{%- endcapture -%}$0"
+  },
+  "Tag case": {
+    "prefix": "jcase",
+    "description": "Control flow tag: case",
+    "body": [
+      "{%- case ${1:variable} -%}",
+      "\t{%- when ${2:condition} -%}",
+      "\t\t${3}",
+      "\t{%- else -%}",
+      "\t\t${4}",
+      "{%- endcase -%}$0"
+    ]
+  },
+  "Tag comment": {
+    "prefix": "jcomment",
+    "description": "Control flow tag: case",
+    "body": "{%- comment -%}${1}{%- endcomment -%}$0"
+  },
+  "Tag context variable": {
+    "prefix": "jconvar",
+    "description": "Context Variable",
+    "body": "{{ ${1} }}$0"
+  },
+  "Tag continue": {
+    "prefix": "jcontinue",
+    "description": "Iteration tag: continue",
+    "body": "{%- continue -%}$0"
+  },
+  "Tag cycle": {
+    "prefix": "jcycle",
+    "description": "Iteration tag: cycle",
+    "body": "{%- cycle '${0:odd}', '${1:even}' -%}"
+  },
+  "Tag collection directory": {
+    "prefix": "jcdirp",
+    "description": "The full path to the collection's source direcotry",
+    "body": "{{ site.${1:my_collection}.directory }}$0"
+  },
+  "Tag collection relative path": {
+    "prefix": "jcrelp",
+    "description": "The path to the document's source file realtive to the site source",
+    "body": "{{ site.collections.${1:my_collection}.relative_path }}$0"
+  },
+  "Tag decrement": {
+    "prefix": "jdecrement",
+    "description": "Variable tag: decrement",
+    "body": "{%- decrement ${1:variable} -%}$0"
+  },
+  "Tag for": {
+    "prefix": "jfor",
+    "description": "Iteration tag: for",
+    "body": [
+      "{%- for ${1:item} in ${2:collection} -%}",
+      "\t${3}",
+      "{%- endfor -%}$0"
+    ]
+  },
+  "Tag increment": {
+    "prefix": "jincrement",
+    "description": "Variable tag: increment",
+    "body": "{%- increment ${1:variable} -%}$0"
+  },
+  "Tag if": {
+    "prefix": "jif",
+    "description": "Control flow tag: if",
+    "body": [
+      "{%- if ${1:condition} -%}",
+      "\t${2}",
+      "{%- endif -%}$0"
+    ]
+  },
+  "Tag else": {
+    "prefix": "jelse",
+    "description": "Control flow tag: else",
+    "body": "{%- else -%}$0"
+  },
+  "Tag elsif": {
+    "prefix": "jelsif",
+    "description": "Control flow tag: elsif",
+    "body": "{%- elsif ${1:condition} -%}$0"
+  },
+  "Tag if else": {
+    "prefix": "jifelse",
+    "description": "Control flow tag: if else",
+    "body": [
+      "{%- if ${1:condition} -%}",
+      "\t${2}",
+      "{%- else -%}",
+      "\t${3}",
+      "{%- endif -%}$0"
+    ]
+  },
+  "Tag gist": {
+    "prefix": "jgist",
+    "description": "Add a gist code block",
+    "body": "{%- gist ${1:user/gist-id} -%}$0"
+  },
+  "Tag highlight": {
+    "prefix": "jhighlight",
+    "description": "Syntax tag: highlight",
+    "body": [
+      "{%- highlight ${1:javascript} -%}",
+      "\t\t${2}",
+      "{%- endhighlight -%}$0"
+    ]
+  },
+  "Tag include": {
+    "prefix": "jinclude",
+    "description": "Tag: include",
+    "body": "{%- include ${1:snippet} -%}$0"
+  },
+  "Site Vairable Date": {
+    "prefix": "jdate",
+    "description": "Tag: site.date",
+    "body": "{{ site.date | date: '${1: %b %d, %Y}' }}$0"
+  },
+  "Tag include relative": {
+    "prefix": "jincrel",
+    "description": "Tag: include relative",
+    "body": "{%- include_relative '${1}' -%}$0"
+  },
+  "Tag Post URL": {
+    "prefix": "jposturl",
+    "description": "Tag: post_url",
+    "body": "{%- post_url ${1} -%}$0"
+  },
+  "Tag unless": {
+    "prefix": "junless",
+    "description": "Control flow tag: unless",
+    "body": [
+      "{%- unless ${1:condition} -%}",
+      "\t${2}",
+      "{%- endunless -%}$0"
+    ]
+  },
+  "Tag when": {
+    "prefix": "jwhen",
+    "description": "Control flow tag: when",
+    "body": [
+      "{%- when ${1:condition} -%}",
+      "${2}$0"
+    ]
+  },
+  "Tag Option limit": {
+    "prefix": "jlimit",
+    "description": "For loops option",
+    "body": "limit: ${1:5}$0"
+  },
+  "Tag Option offset": {
+    "prefix": "joffset",
+    "description": "For loops option",
+    "body": "offset: ${1:0}$0"
+  },
+  "Tag Option reversed": {
+    "prefix": "jreversed",
+    "description": "For loops option",
+    "body": "reversed$0"
+  },
+  "Tag raw": {
+    "prefix": "jraw",
+    "description": "Tag: raw",
+    "body": "{%- raw -%}${1}{%- endraw -%}$0"
+  },
+  "Tag paginate next or previous page": {
+    "prefix": "jpaginate",
+    "description": "Tag: paginate next or previous page",
+    "body": "{{ paginator.${1:previous}_page }}$0"
+  },
+  "Filter jsonify": {
+    "prefix": "jjson",
+    "description": "Array filter: jsonify",
+    "body": "| jsonify }}'$0"
+  },
+  "Filter join": {
+    "prefix": "jjoin",
+    "description": "Array filter: join",
+    "body": "| join: '${1:, }}'$0"
+  },
+  "Filter first": {
+    "prefix": "jfirst",
+    "description": "Array filter: first",
+    "body": "| first$0"
+  },
+  "Filter last": {
+    "prefix": "jlast",
+    "description": "Array filter: last",
+    "body": "| last$0"
+  },
+  "Filter map": {
+    "prefix": "jmap",
+    "description": "Array filter: map",
+    "body": "| map: '${1:key}'$0"
+  },
+  "Filter size": {
+    "prefix": "jsize",
+    "description": "Array filter: size",
+    "body": "| size$0"
+  },
+  "Filter sort": {
+    "prefix": "jsort",
+    "description": "Array filter: sort",
+    "body": "| sort$0"
+  },
+  "Filter uniq": {
+    "prefix": "juniq",
+    "description": "Array filter: uniq",
+    "body": "| uniq$0"
+  },
+  "Filter ceil": {
+    "prefix": "jceil",
+    "description": "Math filter: ceil",
+    "body": "| ceil$0"
+  },
+  "Filter divided by": {
+    "prefix": "jdivided_by",
+    "description": "Math filter: divided by",
+    "body": "| divided_by: ${1:2}$0"
+  },
+  "Filter floor": {
+    "prefix": "jfloor",
+    "description": "Math filter: floor",
+    "body": "| floor$0"
+  },
+  "Filter minus": {
+    "prefix": "jminus",
+    "description": "Math filter: minus",
+    "body": "| minus: ${1:1}$0"
+  },
+  "Filter modulo": {
+    "prefix": "jmodulo",
+    "description": "Math filter: modulo",
+    "body": "| modulo: ${1:2}$0"
+  },
+  "Filter plus": {
+    "prefix": "jplus",
+    "description": "Math filter: plus",
+    "body": "| plus: ${1:1}$0"
+  },
+  "Filter round": {
+    "prefix": "jround",
+    "description": "Math filter: round",
+    "body": "| round: ${1:0}$0"
+  },
+  "Filter times": {
+    "prefix": "jtimes",
+    "description": "Math filter: times",
+    "body": "| times: ${1:1}$0"
+  },
+  "Filter append": {
+    "prefix": "jappend",
+    "description": "String filter: append",
+    "body": "| append: '${1:string}' }}$0"
+  },
+  "Filter capitalize": {
+    "prefix": "jcapitalize",
+    "description": "String filter: capitalize",
+    "body": "| capitalize }}$0"
+  },
+  "Filter downcase": {
+    "prefix": "jdowncase",
+    "description": "String filter: downcase",
+    "body": "| downcase }}$0"
+  },
+  "Filter escape": {
+    "prefix": "jescape",
+    "description": "String filter: escape",
+    "body": "| escape }}$0"
+  },
+  "Filter markdownify": {
+    "prefix": "jmarkdown",
+    "description": "String filter: markdownify",
+    "body": "| markdownify }}$0"
+  },
+  "Filter prepend": {
+    "prefix": "jprepend",
+    "description": "String filter: prepend",
+    "body": "| prepend: '${1:string}' }}$0"
+  },
+  "Filter remove": {
+    "prefix": "jremove",
+    "description": "String filter: remove",
+    "body": "| remove: '${1:string}' }}$0"
+  },
+  "Filter remove first": {
+    "prefix": "jremove_first",
+    "description": "String filter: remove first",
+    "body": "| remove_first: '${1:string}' }}$0"
+  },
+  "Filter replace": {
+    "prefix": "jreplace",
+    "description": "String filter: replace",
+    "body": "| replace: '${1:target}', '${2:replace}' }}$0"
+  },
+  "Filter replace first": {
+    "prefix": "jreplace_first",
+    "description": "String filter: replace first",
+    "body": "| replace_first: '${1:target}', '${2:replace}' }}$0"
+  },
+  "Filter slice": {
+    "prefix": "jslice",
+    "description": "String filter: slice",
+    "body": "| slice: ${1:0}, ${2:5} }}$0"
+  },
+  "Filter slice single character": {
+    "prefix": "jslice_single",
+    "description": "String filter: slice with single parameter",
+    "body": "| slice: ${1:at} }}$0"
+  },
+  "Filter split": {
+    "prefix": "jsplit",
+    "description": "String filter: split",
+    "body": "| split: '${1:,}' }}$0"
+  },
+  "Filter strip": {
+    "prefix": "jstrip",
+    "description": "String filter: strip",
+    "body": "| strip }}$0"
+  },
+  "Filter lstrip": {
+    "prefix": "jlstrip",
+    "description": "String filter: lstrip",
+    "body": "| lstrip }}$0"
+  },
+  "Filter rstrip": {
+    "prefix": "jrstrip",
+    "description": "String filter: rstrip",
+    "body": "| rstrip }}$0"
+  },
+  "Filter strip html": {
+    "prefix": "jstrip_html",
+    "description": "String filter: strip html",
+    "body": "| strip_html }}$0"
+  },
+  "Filter strip newlines": {
+    "prefix": "jstrip_newlines",
+    "description": "String filter: strip newlines",
+    "body": "| strip_newlines }}$0"
+  },
+  "Filter truncate": {
+    "prefix": "jtruncate",
+    "description": "String filter: truncate",
+    "body": "| truncate: ${1:20}, '${2:...}' }}$0"
+  },
+  "Filter truncatewords": {
+    "prefix": "jtruncatewords",
+    "description": "String filter: truncatewords",
+    "body": "| truncatewords: ${1:5}, '${2:...}' }}$0"
+  },
+  "Filter upcase": {
+    "prefix": "jupcase",
+    "description": "String filter: upcase }}",
+    "body": "| upcase }}$0"
+  },
+  "Filter url encode": {
+    "prefix": "jurl_encode",
+    "description": "String filter: url encode",
+    "body": "| url_encode }}$0"
+  },
+  "Filter uri escape": {
+    "prefix": "juri_escape",
+    "description": "String filter: uri escape",
+    "body": "| uri_escape }}$0"
+  },
+  "Filter xml escape": {
+    "prefix": "jxml_escape",
+    "description": "String filter: xml escape",
+    "body": "| xml_escape }}$0"
+  },
+  "Front Matter": {
+    "prefix": "jfm",
+    "description": "Add front matter",
+    "body": [
+      "---",
+      "layout: ${1:default}",
+      "title: ${2:title}",
+      "categories: ${3:category}",
+      "permalink: ${4:path}",
+      "tags: ${5:tag}",
+      "excerpt: ${6:description}",
+      "---$0"
+    ]
+  }
+}

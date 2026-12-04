@@ -1,0 +1,25 @@
+{
+  "Hugo Figure": {
+    "prefix": "hfig",
+    "body": [
+      "{{< figure src=\"${1:/images/example.jpg}\" title=\"${2:Caption}\" alt=\"${3:Alt Text}\" >}}"
+    ],
+    "description": "Hugo figure shortcode"
+  },
+  "Hugo Internal Link": {
+    "prefix": "hrel",
+    "body": [
+      "{{< relref \"${1:filename.md}\" >}}"
+    ],
+    "description": "Hugo relative reference shortcode"
+  },
+  "Hugo Notice": {
+    "prefix": "hnote",
+    "body": [
+      "{{% notice ${1:note} %}}",
+      "${0:content}",
+      "{{% /notice %}}"
+    ],
+    "description": "Hugo notice/alert shortcode"
+  }
+}
