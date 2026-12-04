@@ -1,150 +1,118 @@
-local debug = {
-    {
-        "mfussenegger/nvim-dap", -- debug adapter protocol
-        dependencies = {
-            {
-                "nvim-treesitter/nvim-treesitter",
-                "rcarriga/nvim-dap-ui",
-                config = function()
-                    require("dapui").setup({
-                        icons = { expanded = "▾", collapsed = "▸" },
-                        mappings = {
-                            -- Use a table to apply multiple mappings
-                            expand = { "<CR>", "<2-LeftMouse>" },
-                            open = "o",
-                            remove = "d",
-                            edit = "e",
-                            repl = "r",
-                            toggle = "t",
-                        },
-                        layouts = {
-                            {
-                                -- You can change the order of elements in the sidebar
-                                elements = {
-                                    -- Provide as ID strings or tables with "id" and "size" keys
-                                    { id = "scopes",      size = 0.25, }, -- Can be float or integer > 1
-                                    { id = "breakpoints", size = 0.25 },
-                                    { id = "stacks",      size = 0.25 },
-                                    { id = "watches",     size = 0.25 },
-                                },
-                                size = 40,
-                                position = "left", -- Can be "left", "right", "top", "bottom"
-                            },
-                            {
-                                elements = { "console" },
-                                size = 10,
-                                position = "bottom", -- Can be "left", "right", "top", "bottom"
-                            }
-                        },
-                        floating = {
-                            max_height = nil,  -- These can be integers or a float between 0 and 1.
-                            max_width = nil,   -- Floats will be treated as percentage of your screen.
-                            border = "single", -- Border style. Can be "single", "double" or "rounded"
-                            mappings = {
-                                close = { "q", "<Esc>" },
-                            },
-                        },
-                        windows = { indent = 1 },
-                    })
-                end
-            },
-            {
-                "theHamsta/nvim-dap-virtual-text",
-                config = true
-            },
-        },
-        init = function()
-            vim.keymap.set("n", "<leader>db", function()
-                require("dap").toggle_breakpoint()
-            end, { desc = "Toggle Breakpoint" })
+-- Debugging, in short:
+--   <leader>db  breakpoint            <leader>dc  start / continue (asks which config)
+--   <leader>do  step over  di  into  dO  out       <leader>dt  terminate
+-- The UI (scopes, stacks, watches, console) opens/closes with the session;
+-- values show inline as virtual text. Adapters and configurations:
+--   python  debugpy via nvim-dap-python; plus "attach to container" (:5678)
+--   lua     one-small-step-for-vimkind: <leader>dL starts a server in this
+--           Neovim, then <leader>dc attaches (or <leader>dd debugs the file)
+--   ansible ansibug: <leader>dc in a playbook runs it under the debugger (breakpoints
+--           on tasks). `pip install ansibug` into the venv that has ansible-core;
+--           point vim.g.ansibug_python at that python if it isn't $VIRTUAL_ENV or pipx.
+-- Nothing is set up until the first debug key is pressed.
+vim.pack.add({
+    "https://github.com/mfussenegger/nvim-dap",
+    "https://github.com/nvim-neotest/nvim-nio",
+    "https://github.com/rcarriga/nvim-dap-ui",
+    "https://github.com/theHamsta/nvim-dap-virtual-text",
+    "https://github.com/mfussenegger/nvim-dap-python",
+    "https://github.com/jbyuki/one-small-step-for-vimkind",
+})
 
-            vim.keymap.set("n", "<leader>dc", function()
-                require("dap").continue()
-            end, { desc = "Continue" })
+local ready = false
+local function dap()
+    local d = require("dap")
+    if ready then return d end
+    ready = true
 
-            vim.keymap.set("n", "<leader>dt", function()
-                require("dap").terminate()
-            end, { desc = "Continue" })
+    vim.fn.sign_define("DapBreakpoint", { text = "●", texthl = "DiagnosticError" })
+    vim.fn.sign_define("DapBreakpointCondition", { text = "◆", texthl = "DiagnosticWarn" })
+    vim.fn.sign_define("DapStopped", { text = "▶", texthl = "DiagnosticOk", linehl = "CursorLine" })
 
-            vim.keymap.set("n", "<leader>do", function()
-                require("dap").step_over()
-            end, { desc = "Step Over" })
+    local ui = require("dapui")
+    ui.setup()
+    require("nvim-dap-virtual-text").setup()
+    d.listeners.after.event_initialized["user"] = function() ui.open() end
+    d.listeners.before.event_terminated["user"] = function() ui.close() end
+    d.listeners.before.event_exited["user"] = function() ui.close() end
 
-            vim.keymap.set("n", "<leader>di", function()
-                require("dap").step_into()
-            end, { desc = "Step Into" })
-
-            vim.keymap.set("n", "<leader>dw", function()
-                require("dap.ui.widgets").hover()
-            end, { desc = "Widgets" })
-
-            vim.keymap.set("n", "<leader>dr", function()
-                require("dap").repl.open()
-            end, { desc = "Repl" })
-
-            vim.keymap.set("n", "<leader>du", function()
-                require("dapui").toggle({})
-            end, { desc = "Dap UI" })
+    -- python: a dedicated debugpy venv if you have one, else mason's debugpy
+    local venv = vim.fn.expand("~/.local/lib/python/venv/debugpy/bin/python")
+    require("dap-python").setup(vim.fn.executable(venv) == 1 and venv or "debugpy-adapter")
+    require("dap-python").test_runner = "pytest"
+    table.insert(d.configurations.python, {
+        type = "python",
+        request = "attach",
+        name = "Attach to container (debugpy :5678)",
+        connect = { host = "127.0.0.1", port = 5678 },
+        pathMappings = function()
+            return { { localRoot = vim.fn.getcwd(), remoteRoot = vim.fn.input("Path inside container: ", "/app") } }
         end,
-        config = function()
-            require("dap").listeners.after.event_initialized["dapui_config"] = function()
-                require("dapui").open({})
-            end
-            require("dap").listeners.before.event_terminated["dapui_config"] = function()
-                require("dapui").close({})
-            end
+    })
 
-            require("dap").listeners.before.event_exited["dapui_config"] = function()
-                require("dapui").close({})
+    d.adapters.nlua = function(cb, config)
+        cb({ type = "server", host = config.host or "127.0.0.1", port = config.port or 8086 })
+    end
+    d.configurations.lua = { { type = "nlua", request = "attach", name = "Attach to Neovim (osv)" } }
+
+    -- ansibug runs ansible-playbook itself, with the python of the venv it's installed in
+    d.adapters.ansible = function(cb)
+        local candidates = {
+            vim.g.ansibug_python,
+            vim.env.VIRTUAL_ENV and (vim.env.VIRTUAL_ENV .. "/bin/python"),
+            vim.fn.expand("~/.local/share/pipx/venvs/ansible-core/bin/python"),
+            "python3",
+        }
+        for _, py in ipairs(candidates) do
+            if py and vim.fn.executable(py) == 1 and vim.system({ py, "-c", "import ansibug" }):wait().code == 0 then
+                return cb({ type = "executable", command = py, args = { "-m", "ansibug", "dap" } })
             end
-            -- local debug_status = function()
-            --     if dap.status() ~= nil then
-            --         return dap.status()
-            --     end
-            -- end
-            -- local statusline = require("lualine").get_config()
-            -- table.insert(statusline.sections.lualine_x, debug_status)
         end
-    },
-    {
-        "mfussenegger/nvim-dap-python",
-        ft = "python",
-        dependencies = "nvim-dap",
-        config = function()
-            local dap_python = require("dap-python")
-            dap_python.setup("~/.local/lib/python/venv/debugpy/bin/python")
-            dap_python.test_runner = "pytest"
-            vim.keymap.set("n", "<leader>dm", dap_python.test_method, { desc = "Debug python method" })
-            vim.keymap.set("n", "<leader>dC", dap_python.test_class, { desc = "Debug python class" })
-        end
-    },
-    {
-        "jbyuki/one-small-step-for-vimkind",
-        ft = "lua",
-        dependencies = "nvim-dap",
-        config = function()
-            local dap = require("dap")
-            dap.configurations.lua = {
-                {
-                    type = "nlua",
-                    request = "attach",
-                    name = "Attach to running Neovim instance",
-                }
-            }
-            dap.adapters.nlua = function(callback, config)
-                callback({ type = "server", host = config.host or "127.0.0.1", port = config.port or 8086 })
-            end
+        vim.notify("ansibug not found: pip install ansibug into the venv with ansible-core", vim.log.levels.ERROR)
+    end
+    d.configurations["yaml.ansible"] = {
+        { type = "ansible", request = "launch", name = "Ansible: this playbook", playbook = "${file}" },
+        {
+            type = "ansible",
+            request = "launch",
+            name = "Ansible: this playbook, with arguments",
+            playbook = "${file}",
+            args = function()
+                return vim.split(vim.fn.input("ansible-playbook args: ", "-i inventory --check"), "%s+", { trimempty = true })
+            end,
+        },
+    }
+    return d
+end
 
-            vim.keymap.set("n", "<leader>ds", function()
-                require("osv").launch({ port = 8086 })
-            end, { desc = "Launch Lua Debugger Server" })
+local function map(lhs, rhs, desc, mode, buf)
+    vim.keymap.set(mode or "n", "<leader>d" .. lhs, rhs, { desc = desc, buffer = buf })
+end
+map("b", function() dap().toggle_breakpoint() end, "Breakpoint")
+map("B", function() dap().set_breakpoint(vim.fn.input("Condition: ")) end, "Conditional breakpoint")
+map("c", function() dap().continue() end, "Start / continue")
+map("C", function() dap().run_to_cursor() end, "Run to cursor")
+map("o", function() dap().step_over() end, "Step over")
+map("i", function() dap().step_into() end, "Step into")
+map("O", function() dap().step_out() end, "Step out")
+map("l", function() dap().run_last() end, "Run last")
+map("t", function() dap().terminate() end, "Terminate")
+map("r", function() dap().repl.toggle() end, "REPL")
+map("u", function() dap(); require("dapui").toggle() end, "Toggle UI")
+map("h", function() dap(); require("dapui").eval() end, "Evaluate", { "n", "x" })
 
-            vim.keymap.set("n", "<leader>dd", function()
-                require("osv").run_this()
-            end, { desc = "Launch Lua Debugger" })
-        end
-    },
-
-}
-
-return {}
+vim.api.nvim_create_autocmd("FileType", {
+    pattern = "python",
+    callback = function(ev)
+        map("m", function() dap(); require("dap-python").test_method() end, "Debug test method", "n", ev.buf)
+        map("M", function() dap(); require("dap-python").test_class() end, "Debug test class", "n", ev.buf)
+    end,
+})
+vim.api.nvim_create_autocmd("FileType", {
+    pattern = "lua",
+    callback = function(ev)
+        map("L", function() dap(); require("osv").launch({ port = 8086 }) end, "Lua: start debug server", "n", ev.buf)
+        map("d", function() dap(); require("osv").run_this() end, "Lua: debug this file", "n", ev.buf)
+    end,
+})
+>>>>>>> vimpack

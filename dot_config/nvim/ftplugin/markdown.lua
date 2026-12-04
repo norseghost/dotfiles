@@ -1,9 +1,6 @@
--- n: recognize numbered lists
--- 2: use the indent of the second line of a paragraph for the rest
--- t: auto-wrap text using textwidth
--- c: auto-wrap lists/comments
+-- n: numbered lists   2: indent of a paragraph's 2nd line for the rest
+-- t: wrap text   c: wrap comments   o/q/j: comment-leader handling
 vim.opt_local.formatoptions = "n2tcoqj"
-
--- Tell Neovim what the markers are so it knows how much to indent
 vim.opt_local.comments = "b:-,b:*,b:+,b:1.,n:>"
-
+-- what counts as a list item: "1." "a)" "(i)" and - – + o * •
+vim.opt_local.formatlistpat = [=[^\s*[[({]\?\([0-9]\+\|[a-zA-Z]\+\)[\]:.)}]\?\s\+\|^\s*[-–+o*•]\s\+]=]

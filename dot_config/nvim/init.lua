@@ -1,10 +1,11 @@
--- enable experimental lua-loader with byte-compilation and caching
+-- Neovim 0.12+.
+--
 vim.loader.enable()
 
--- require local submodules
-require "options"
-require "autocmds"
-require "mappings"
-require "pluginmanager"
-require "lsp"
-require "diagnostics"
+vim.g.mapleader = " "
+vim.g.maplocalleader = "\\"
+vim.g.is_termux = (vim.uv.os_homedir() or ""):find("termux", 1, true) ~= nil
+
+require("options")
+require("keymaps")
+require("autocmds")

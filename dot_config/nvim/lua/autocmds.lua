@@ -1,39 +1,39 @@
--- autocmds.lua
+local group = vim.api.nvim_create_augroup("user", { clear = true })
+local autocmd = function(event, opts)
+    opts.group = group
+    vim.api.nvim_create_autocmd(event, opts)
+end
 
-local ui = vim.api.nvim_create_augroup("ui", { clear = true })
+autocmd("TextYankPost", { callback = function() vim.hl.on_yank({ timeout = 200 }) end })
 
-vim.api.nvim_create_autocmd("TextYankPost", {
-    group = ui,
-    callback = function()
-        vim.hl.on_yank({ higroup = "IncSearch", timeout = 200 })
+-- cursorline only in the active window, and not while inserting
+local function cursorline(on)
+    return function()
+        if vim.bo.buftype == "" then vim.wo.cursorline = on end
     end
-})
--- Show cursor line only in active window
-vim.api.nvim_create_autocmd({ "InsertLeave", "WinEnter" }, {
-    group = ui,
-    callback = function()
-        local ok, cl = pcall(vim.api.nvim_win_get_var, 0, "auto-cursorline")
-        if ok and cl then
-            vim.wo.cursorline = true
-            vim.api.nvim_win_del_var(0, "auto-cursorline")
-        end
-    end,
-})
-vim.api.nvim_create_autocmd({ "InsertEnter", "WinLeave" }, {
-    group = ui,
-    callback = function()
-        local cl = vim.wo.cursorline
-        if cl then
-            vim.api.nvim_win_set_var(0, "auto-cursorline", cl)
-            vim.wo.cursorline = false
-        end
+end
+autocmd({ "WinEnter", "InsertLeave" }, { callback = cursorline(true) })
+autocmd({ "WinLeave", "InsertEnter" }, { callback = cursorline(false) })
+
+-- no autocomplete popup in scratch/prompt buffers (pickers, cmdwin, ...)
+autocmd("BufEnter", {
+    callback = function(ev)
+        local bt = vim.bo[ev.buf].buftype
+        vim.bo[ev.buf].autocomplete = bt ~= "nofile" and bt ~= "prompt"
     end,
 })
 
-
--- Fix conceallevel for json & help files
-vim.api.nvim_create_autocmd({ "FileType" }, {
-    group = ui,
+-- read-only helper windows: q closes, no colorcolumn
+autocmd("FileType", {
+    pattern = { "qf", "help", "man", "checkhealth", "nvim-undotree" },
+    callback = function(ev)
+        vim.bo[ev.buf].buflisted = false
+        vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = ev.buf, silent = true })
+        vim.wo.colorcolumn = ""
+    end,
+})
+autocmd("FileType", { pattern = "Trouble", callback = function() vim.wo.colorcolumn = "" end })
+autocmd("FileType", {
     pattern = { "json", "jsonc" },
     callback = function()
         vim.wo.spell = false
@@ -41,50 +41,14 @@ vim.api.nvim_create_autocmd({ "FileType" }, {
     end,
 })
 
--- Close some filetypes with <q>
-vim.api.nvim_create_autocmd("FileType", {
-    group = ui,
-    pattern = {
-        "qf",
-        "help",
-        "man",
-        "notify",
-        "lspinfo",
-        "spectre_panel",
-        "startuptime",
-        "tsplayground",
-        "PlenaryTestPopup",
-        "nvim-undotree",
-    },
-    callback = function(event)
-        vim.bo[event.buf].buflisted = false
-        vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = event.buf, silent = true })
-    end,
-})
-vim.api.nvim_create_autocmd("BufEnter", {
-    callback = function()
-        if vim.bo.buftype == "nofile" then
-            vim.opt.autocomplete = false
-            return
-        end
-        vim.opt.autocomplete = true
-    end,
-})
--- Resize splits if window got resized
-vim.api.nvim_create_autocmd({ "VimResized" }, {
-    group = ui,
-    callback = function()
-        vim.cmd("tabdo wincmd =")
-    end,
-})
+autocmd("VimResized", { command = "tabdo wincmd =" })
 
--- Go to last location when opening a buffer
-vim.api.nvim_create_autocmd("BufReadPost", {
-    group = ui,
-    callback = function()
-        local mark = vim.api.nvim_buf_get_mark(0, '"')
-        local lcount = vim.api.nvim_buf_line_count(0)
-        if mark[1] > 0 and mark[1] <= lcount then
+-- jump to the last known cursor position
+autocmd("BufReadPost", {
+    callback = function(ev)
+        if vim.bo[ev.buf].filetype == "gitcommit" then return end
+        local mark = vim.api.nvim_buf_get_mark(ev.buf, '"')
+        if mark[1] > 0 and mark[1] <= vim.api.nvim_buf_line_count(ev.buf) then
             pcall(vim.api.nvim_win_set_cursor, 0, mark)
         end
     end,
