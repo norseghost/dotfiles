@@ -198,4 +198,3 @@ map("n", "<leader>xx", function() MiniExtra.pickers.diagnostic({ scope = "curren
 map("n", "<leader>xX", function() MiniExtra.pickers.diagnostic({ scope = "all" }) end, { desc = "Workspace diagnostics" })
 
 map("n", "<leader>tL", "<cmd>Luapad<cr>", { desc = "Luapad (Lua scratch REPL)" })
->>>>>>> vimpack

@@ -30,4 +30,3 @@ map("n", "<leader>gp", "<cmd>Neogit pull<cr>", { desc = "Pull" })
 map("n", "<leader>gP", "<cmd>Neogit push<cr>", { desc = "Push" })
 map("n", "<leader>gb", function() MiniExtra.pickers.git_branches() end, { desc = "Branches" })
 map("n", "<leader>gC", function() MiniExtra.pickers.git_commits() end, { desc = "Commits" })
->>>>>>> vimpack

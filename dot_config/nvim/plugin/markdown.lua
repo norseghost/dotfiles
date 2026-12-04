@@ -19,4 +19,3 @@ require("markdown").setup({
         map("x", "<M-c>", ":MDTaskToggle<CR>")
     end,
 })
->>>>>>> vimpack

@@ -56,4 +56,3 @@ map("n", "<leader>zn", "<cmd>ZkNotes<cr>", { desc = "Notes" })
 map("n", "<leader>zb", "<cmd>ZkBacklinks<cr>", { desc = "Backlinks" })
 map("n", "<leader>zl", "<cmd>ZkLinks<cr>", { desc = "Links" })
 map("n", "<leader>zt", "<cmd>ZkTags<cr>", { desc = "Tags" })
->>>>>>> vimpack

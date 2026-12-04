@@ -115,4 +115,3 @@ vim.api.nvim_create_autocmd("FileType", {
         map("d", function() dap(); require("osv").run_this() end, "Lua: debug this file", "n", ev.buf)
     end,
 })
->>>>>>> vimpack

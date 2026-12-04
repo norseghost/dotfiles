@@ -156,4 +156,3 @@ end
 
 vim.keymap.set("n", "<leader>zm", toggle_zen, { desc = "Zen mode" })
 vim.keymap.set("n", "<leader>zz", zoom, { desc = "Zoom window (tab)" })
->>>>>>> vimpack
