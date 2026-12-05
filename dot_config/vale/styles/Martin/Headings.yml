@@ -1,0 +1,17 @@
+extends: capitalization
+message: "'%s' should be in title case."
+level: suggestion
+scope: heading
+match: $title
+style: AP
+exceptions:
+  - Ansible
+  - Docker
+  - FreshRSS
+  - GitHub
+  - Hugo
+  - Jekyll
+  - macOS
+  - iPhone
+  - YAML
+  - JSON
